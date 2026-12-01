@@ -19,7 +19,15 @@ All 8 tasks across Levels 1–4 are organized into separate folders by level and
 
 ## Quick Start
 
-Run any task from this folder:
+### Option 1: Unified Full Stack Portal App (All 8 Tasks in One App)
+
+```bash
+npm start
+```
+
+Open **http://localhost:3000** to browse the Portal Dashboard and launch Tasks 1–8 (`/task1/` through `/task8/`).
+
+### Option 2: Run Any Task Standalone
 
 ```bash
 npm run task1

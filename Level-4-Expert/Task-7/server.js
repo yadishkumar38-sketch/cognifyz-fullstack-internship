@@ -79,7 +79,7 @@ function createApp(options = {}) {
       code_challenge_method: 'S256'
     });
 
-    res.redirect(`/oauth/authorize?${params.toString()}`);
+    res.redirect(`${req.baseUrl}/oauth/authorize?${params.toString()}`);
   });
 
   // Simulated OAuth Provider Consent Screen / Auto-Approve
@@ -99,7 +99,7 @@ function createApp(options = {}) {
     });
 
     if (req.query.auto === '1') {
-      return res.redirect(`/auth/oauth/callback?code=${encodeURIComponent(code)}&state=${encodeURIComponent(state)}`);
+      return res.redirect(`${req.baseUrl}/auth/oauth/callback?code=${encodeURIComponent(code)}&state=${encodeURIComponent(state)}`);
     }
 
     res.send(`<!DOCTYPE html><html><body style="font-family:system-ui;max-width:480px;margin:60px auto;padding:24px;border:1px solid #ddd;border-radius:12px;">
@@ -107,7 +107,7 @@ function createApp(options = {}) {
       <p><strong>Client:</strong> ${client_id}</p>
       <p><strong>Requested Scopes:</strong> ${scope}</p>
       <p><strong>PKCE Challenge:</strong> <code>${String(code_challenge).slice(0, 18)}...</code></p>
-      <a href="/auth/oauth/callback?code=${encodeURIComponent(code)}&state=${encodeURIComponent(state)}"
+      <a href="${req.baseUrl}/auth/oauth/callback?code=${encodeURIComponent(code)}&state=${encodeURIComponent(state)}"
          style="display:inline-block;background:#ca8a04;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600;">
         Authorize &amp; Continue
       </a>
@@ -161,7 +161,7 @@ function createApp(options = {}) {
       if (req.headers.accept && req.headers.accept.includes('application/json')) {
         return res.json({ access_token: accessToken, user: record.user, scope: record.scope });
       }
-      return res.redirect(`/?oauth_token=${encodeURIComponent(accessToken)}`);
+      return res.redirect(`${req.baseUrl}/?oauth_token=${encodeURIComponent(accessToken)}`);
     } catch (err) {
       next(err);
     }

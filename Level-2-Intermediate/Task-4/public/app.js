@@ -1,3 +1,5 @@
+const BASE_PATH = window.location.pathname.startsWith('/task4') ? '/task4' : '';
+
 // Client-side state
 const state = {
   users: [
@@ -37,8 +39,17 @@ function evaluatePassword(pw) {
 }
 
 function navigate(path) {
-  window.history.pushState({}, '', path);
+  const fullPath = BASE_PATH + (path === '/' ? '/' : path);
+  window.history.pushState({}, '', fullPath);
   renderRoute(path);
+}
+
+function stripBase(pathname) {
+  let p = pathname;
+  if (BASE_PATH && p.startsWith(BASE_PATH)) {
+    p = p.slice(BASE_PATH.length) || '/';
+  }
+  return p === '/index.html' ? '/' : p;
 }
 
 function setActiveNav(path) {
@@ -294,7 +305,7 @@ function mountDirectoryView(root) {
 }
 
 function renderRoute(path) {
-  const cleanPath = path === '/index.html' ? '/' : path;
+  const cleanPath = stripBase(path);
   setActiveNav(cleanPath);
   const root = document.getElementById('appRoot');
 

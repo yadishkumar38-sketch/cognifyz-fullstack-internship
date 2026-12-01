@@ -32,7 +32,7 @@
       <% if (error) { %>
         <div class="alert"><%= error %></div>
       <% } %>
-      <form action="/submit" method="POST">
+      <form action="<%= basePath %>/submit" method="POST">
         <label for="fullName">Full Name *</label>
         <input type="text" id="fullName" name="fullName" placeholder="e.g., Yadish Kumar M" required />
 

@@ -54,6 +54,10 @@ function createApp() {
 
   app.use(express.urlencoded({ extended: true }));
   app.use(express.json());
+  app.use((req, res, next) => {
+    res.locals.basePath = req.baseUrl || '';
+    next();
+  });
 
   app.get('/', (req, res) => {
     res.render('index', {
@@ -97,7 +101,7 @@ function createApp() {
     if (idx !== -1) {
       validatedStore.splice(idx, 1);
     }
-    res.redirect('/');
+    res.redirect(req.baseUrl || '/');
   });
 
   app.get('/api/records', (req, res) => {

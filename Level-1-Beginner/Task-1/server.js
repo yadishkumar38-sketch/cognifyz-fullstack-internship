@@ -10,6 +10,10 @@ function createApp() {
 
   app.use(express.urlencoded({ extended: true }));
   app.use(express.json());
+  app.use((req, res, next) => {
+    res.locals.basePath = req.baseUrl || '';
+    next();
+  });
 
   // Home route - renders HTML form and recent submissions via EJS
   app.get('/', (req, res) => {

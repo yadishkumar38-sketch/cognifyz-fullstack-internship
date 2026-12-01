@@ -258,3 +258,40 @@ test('Level 4 Task 8: Middleware logging, background job queue, and server-side 
     assert.ok(logsJson.count >= 4);
   });
 });
+
+test('Unified Portal App: dashboard and all 8 mounted sub-apps', async () => {
+  const { createUnifiedApp } = require('./app');
+  const app = createUnifiedApp({
+    task6: { dbPath: ':memory:' },
+    task7: { rateLimitMax: 20 },
+    task8: { jobDelayMs: 20, computeDelayMs: 5 }
+  });
+
+  await withServer(app, async (baseUrl) => {
+    const dashRes = await fetch(`${baseUrl}/`);
+    assert.equal(dashRes.status, 200);
+    assert.match(await dashRes.text(), /Cognifyz Full Stack App/);
+
+    const summaryRes = await fetch(`${baseUrl}/api/portal/summary`);
+    const summary = await summaryRes.json();
+    assert.equal(summary.totalTasks, 8);
+
+    // Mounted Task 1 form submission uses /task1/submit
+    const t1Res = await fetch(`${baseUrl}/task1/submit`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'fullName=Portal+User&email=portal%40example.com'
+    });
+    assert.equal(t1Res.status, 201);
+    const t1Html = await t1Res.text();
+    assert.match(t1Html, /href="\/task1"/);
+
+    // Mounted Task 3, 4, 5, 6, 7, 8 endpoints
+    assert.equal((await fetch(`${baseUrl}/task3/styles.css`)).status, 200);
+    assert.equal((await fetch(`${baseUrl}/task4/app.js`)).status, 200);
+    assert.equal((await fetch(`${baseUrl}/task5/api/tasks`)).status, 200);
+    assert.equal((await fetch(`${baseUrl}/task6/api/entries`)).status, 401);
+    assert.equal((await fetch(`${baseUrl}/task7/auth/oauth/login`, { redirect: 'manual' })).status, 302);
+    assert.equal((await fetch(`${baseUrl}/task8/api/analytics`)).headers.get('x-cache'), 'MISS');
+  });
+});

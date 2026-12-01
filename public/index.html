@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cognifyz Full Stack Internship App (Tasks 1–8)</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; background: #0b1120; color: #e2e8f0; display: flex; height: 100vh; overflow: hidden; }
+    .sidebar { width: 300px; background: #0f172a; border-right: 1px solid #1e293b; display: flex; flex-direction: column; flex-shrink: 0; }
+    .brand { padding: 20px; border-bottom: 1px solid #1e293b; }
+    .brand h1 { margin: 0; font-size: 18px; color: #fff; }
+    .brand p { margin: 4px 0 0; font-size: 12px; color: #94a3b8; }
+    .nav-list { flex: 1; overflow-y: auto; padding: 12px; }
+    .nav-item {
+      width: 100%; text-align: left; background: transparent; color: #cbd5e1;
+      border: 1px solid transparent; border-radius: 10px; padding: 10px 12px;
+      margin-bottom: 6px; cursor: pointer; transition: all 0.2s;
+    }
+    .nav-item:hover { background: #1e293b; color: #fff; }
+    .nav-item.active { background: linear-gradient(135deg, #4f46e5, #0ea5e9); color: #fff; }
+    .nav-item .lvl { font-size: 11px; opacity: 0.8; display: block; }
+    .nav-item .ttl { font-size: 13px; font-weight: 600; }
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      height: 58px; background: #0f172a; border-bottom: 1px solid #1e293b;
+      padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .topbar-title { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .btn {
+      background: #334155; color: #fff; border: none; padding: 8px 14px;
+      border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none;
+    }
+    .btn-primary { background: #4f46e5; }
+    .content { flex: 1; overflow: auto; position: relative; }
+    .dashboard { padding: 28px; max-width: 1120px; margin: 0 auto; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .stat-card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 18px; }
+    .stat-card .num { font-size: 28px; font-weight: 800; color: #38bdf8; }
+    .stat-card .lbl { font-size: 13px; color: #94a3b8; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .task-card { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+    .task-card:hover { border-color: #4f46e5; }
+    .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; background: #1e293b; color: #38bdf8; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .tag { font-size: 11px; padding: 2px 8px; border-radius: 6px; background: #1e293b; color: #cbd5e1; }
+    iframe { width: 100%; height: 100%; border: none; background: #fff; display: none; }
+    @media (max-width: 800px) {
+      body { flex-direction: column; height: auto; overflow: auto; }
+      .sidebar { width: 100%; max-height: 240px; }
+      iframe { min-height: 75vh; }
+    }
+  </style>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <h1>Cognifyz Full Stack App</h1>
+      <p>All 4 Levels • 8 Tasks Unified</p>
+    </div>
+    <div class="nav-list" id="navList"></div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-title" id="topTitle">Portal Dashboard</div>
+      <div style="display:flex;gap:8px;">
+        <button id="homeBtn" class="btn" type="button">Dashboard</button>
+        <a id="newTabBtn" class="btn btn-primary" href="/task1/" target="_blank" style="display:none;">Open in New Tab</a>
+      </div>
+    </header>
+
+    <div class="content">
+      <div id="dashboardView" class="dashboard">
+        <div class="stats">
+          <div class="stat-card"><div class="num">4</div><div class="lbl">Internship Levels</div></div>
+          <div class="stat-card"><div class="num">8</div><div class="lbl">Integrated Apps</div></div>
+          <div class="stat-card"><div class="num">LIVE</div><div class="lbl">Unified Express Server</div></div>
+        </div>
+        <div id="cardsGrid" class="cards"></div>
+      </div>
+      <iframe id="taskFrame" title="Task Workspace"></iframe>
+    </div>
+  </div>
+
+  <script>
+    let tasks = [];
+    const navList = document.getElementById('navList');
+    const cardsGrid = document.getElementById('cardsGrid');
+    const dashboardView = document.getElementById('dashboardView');
+    const taskFrame = document.getElementById('taskFrame');
+    const topTitle = document.getElementById('topTitle');
+    const newTabBtn = document.getElementById('newTabBtn');
+
+    function showDashboard() {
+      dashboardView.style.display = 'block';
+      taskFrame.style.display = 'none';
+      topTitle.textContent = 'Portal Dashboard — All 8 Tasks';
+      newTabBtn.style.display = 'none';
+      document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.id === 'home'));
+    }
+
+    function openTask(task) {
+      dashboardView.style.display = 'none';
+      taskFrame.style.display = 'block';
+      taskFrame.src = task.path;
+      topTitle.textContent = `${task.level} — Task ${task.id}: ${task.title}`;
+      newTabBtn.href = task.path;
+      newTabBtn.style.display = 'inline-block';
+      document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', Number(b.dataset.id) === task.id));
+    }
+
+    async function init() {
+      const res = await fetch('/api/portal/summary');
+      const json = await res.json();
+      tasks = json.tasks;
+
+      navList.innerHTML = `<button class="nav-item active" data-id="home"><span class="lvl">Overview</span><span class="ttl">All Tasks Dashboard</span></button>`;
+      navList.querySelector('[data-id="home"]').onclick = showDashboard;
+
+      cardsGrid.innerHTML = '';
+      tasks.forEach((task) => {
+        const navBtn = document.createElement('button');
+        navBtn.className = 'nav-item';
+        navBtn.dataset.id = String(task.id);
+        navBtn.innerHTML = `<span class="lvl">${task.level}</span><span class="ttl">Task ${task.id}: ${task.title}</span>`;
+        navBtn.onclick = () => openTask(task);
+        navList.appendChild(navBtn);
+
+        const card = document.createElement('div');
+        card.className = 'task-card';
+        card.innerHTML = `
+          <div>
+            <span class="badge">${task.level}</span>
+            <h3 style="margin:10px 0 6px;font-size:16px;">Task ${task.id}: ${task.title}</h3>
+            <div class="tags">${task.tags.map((t) => `<span class="tag">${t}</span>`).join('')}</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-primary" type="button" style="flex:1;">Launch App</button>
+            <a class="btn" href="${task.path}" target="_blank">New Tab</a>
+          </div>
+        `;
+        card.querySelector('button').onclick = () => openTask(task);
+        cardsGrid.appendChild(card);
+      });
+    }
+
+    document.getElementById('homeBtn').onclick = showDashboard;
+    init();
+  </script>
+</body>
+</html>

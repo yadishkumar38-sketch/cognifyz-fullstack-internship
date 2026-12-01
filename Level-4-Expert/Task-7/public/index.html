@@ -24,7 +24,7 @@
   <section class="card">
     <h2 style="margin-top:0;">1. OAuth 2.0 + PKCE Flow</h2>
     <div class="row">
-      <a class="btn" href="/auth/oauth/login">Start OAuth 2.0 Login</a>
+      <a class="btn" href="auth/oauth/login">Start OAuth 2.0 Login</a>
       <button id="fetchUserInfo" type="button">Call /api/oauth/userinfo</button>
     </div>
     <pre id="oauthOut">Click "Start OAuth 2.0 Login" to acquire an OAuth Bearer token.</pre>
@@ -55,6 +55,7 @@
   </section>
 
   <script>
+    const BASE = window.location.pathname.startsWith('/task7') ? '/task7' : '';
     const params = new URLSearchParams(window.location.search);
     if (params.get('oauth_token')) {
       localStorage.setItem('t7_oauth_token', params.get('oauth_token'));
@@ -63,19 +64,19 @@
 
     document.getElementById('fetchUserInfo').onclick = async () => {
       const token = localStorage.getItem('t7_oauth_token') || '';
-      const res = await fetch('/api/oauth/userinfo', { headers: { Authorization: `Bearer ${token}` } });
+      const res = await fetch(`${BASE}/api/oauth/userinfo`, { headers: { Authorization: `Bearer ${token}` } });
       document.getElementById('oauthOut').textContent = JSON.stringify(await res.json(), null, 2);
     };
 
     document.getElementById('ghBtn').onclick = async () => {
       const user = document.getElementById('ghUser').value.trim();
-      const res = await fetch(`/api/external/github/${encodeURIComponent(user)}`);
+      const res = await fetch(`${BASE}/api/external/github/${encodeURIComponent(user)}`);
       document.getElementById('ghOut').textContent = JSON.stringify(await res.json(), null, 2);
     };
 
     document.getElementById('weatherBtn').onclick = async () => {
       const city = document.getElementById('citySelect').value;
-      const res = await fetch(`/api/external/weather?city=${encodeURIComponent(city)}`);
+      const res = await fetch(`${BASE}/api/external/weather?city=${encodeURIComponent(city)}`);
       document.getElementById('weatherOut').textContent = JSON.stringify(await res.json(), null, 2);
     };
   </script>

@@ -68,6 +68,7 @@
   </section>
 
   <script>
+    const BASE = window.location.pathname.startsWith('/task5') ? '/task5' : '';
     const listEl = document.getElementById('list');
     const apiMsg = document.getElementById('apiMsg');
     const form = document.getElementById('taskForm');
@@ -75,7 +76,7 @@
     async function loadTasks() {
       const q = encodeURIComponent(document.getElementById('searchQ').value.trim());
       const status = encodeURIComponent(document.getElementById('filterStatus').value);
-      const res = await fetch(`/api/tasks?status=${status}&q=${q}`);
+      const res = await fetch(`${BASE}/api/tasks?status=${status}&q=${q}`);
       const json = await res.json();
       document.getElementById('count').textContent = json.count;
       listEl.innerHTML = '';
@@ -124,7 +125,7 @@
     }
 
     async function deleteTask(id) {
-      const res = await fetch(`/api/tasks/${id}`, { method: 'DELETE' });
+      const res = await fetch(`${BASE}/api/tasks/${id}`, { method: 'DELETE' });
       const json = await res.json();
       apiMsg.textContent = json.message || json.error;
       await loadTasks();
@@ -140,7 +141,7 @@
         status: document.getElementById('status').value
       };
 
-      const url = editId ? `/api/tasks/${editId}` : '/api/tasks';
+      const url = editId ? `${BASE}/api/tasks/${editId}` : `${BASE}/api/tasks`;
       const method = editId ? 'PUT' : 'POST';
       const res = await fetch(url, {
         method,

@@ -4,6 +4,7 @@
   "description": "Cognifyz Technologies Full Stack Development Internship - All Levels (Tasks 1-8)",
   "private": true,
   "scripts": {
+    "start": "node app.js",
     "task1": "node Level-1-Beginner/Task-1/server.js",
     "task2": "node Level-1-Beginner/Task-2/server.js",
     "task3": "node Level-2-Intermediate/Task-3/server.js",

@@ -36,7 +36,7 @@
 
       <div id="clientErrorBox" style="display: none; background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; padding: 12px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 14px;"></div>
 
-      <form id="appForm" action="/register" method="POST" onsubmit="return validateClientForm(event)">
+      <form id="appForm" action="<%= basePath %>/register" method="POST" onsubmit="return validateClientForm(event)">
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
           <div>
             <label for="fullName" style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px;">Full Name *</label>
@@ -137,7 +137,7 @@
               <div style="font-size: 13px; color: #475569; margin-top: 4px;"><%= rec.email %> | Phone: <%= rec.phone %> | Age: <%= rec.age %></div>
               <p style="margin: 6px 0 0; font-size: 14px; color: #334155;"><%= rec.bio %></p>
             </div>
-            <form action="/records/<%= rec.id %>/delete" method="POST" style="margin: 0;">
+            <form action="<%= basePath %>/records/<%= rec.id %>/delete" method="POST" style="margin: 0;">
               <button type="submit" style="background: #fee2e2; color: #991b1b; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;">Remove</button>
             </form>
           </div>
