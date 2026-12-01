@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Level 2 - Task 4: Complex Validation, Dynamic DOM &amp; SPA Router</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <nav class="topbar">
+    <div class="brand">Level 2 — Task 4 SPA</div>
+    <div class="nav-links">
+      <a href="/" data-link class="nav-btn">Home</a>
+      <a href="/register" data-link class="nav-btn">Complex Form</a>
+      <a href="/directory" data-link class="nav-btn">Dynamic Directory (<span id="navUserCount">0</span>)</a>
+      <a href="/rules" data-link class="nav-btn">Validation Rules</a>
+    </div>
+  </nav>
+
+  <main id="appRoot" class="container"></main>
+  <div id="toastHost" class="toast-host"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

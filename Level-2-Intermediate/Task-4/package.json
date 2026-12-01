@@ -1,0 +1,9 @@
+{
+  "name": "cognifyz-level2-task4",
+  "version": "1.0.0",
+  "description": "Level 2 Task 4: Complex Form Validation, Dynamic DOM Manipulation, and Client-Side Routing",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

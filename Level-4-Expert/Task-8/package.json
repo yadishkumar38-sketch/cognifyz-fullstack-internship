@@ -1,0 +1,9 @@
+{
+  "name": "cognifyz-level4-task8",
+  "version": "1.0.0",
+  "description": "Level 4 Task 8: Custom Middleware, Background Job Queue, and Server-Side Caching",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

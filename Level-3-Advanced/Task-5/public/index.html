@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Level 3 - Task 5: RESTful API &amp; Front-End Integration</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 920px; margin: 36px auto; padding: 0 16px; background: #f3f7ec; color: #1e293b; }
+    header { background: #3f6212; color: #fff; padding: 22px 26px; border-radius: 14px; margin-bottom: 22px; }
+    .card { background: #fff; border: 1px solid #d9e6c3; border-radius: 14px; padding: 22px; margin-bottom: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    input, select { width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; }
+    button { background: #4d7c0f; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    button.sec { background: #e2e8f0; color: #1e293b; }
+    button.del { background: #fee2e2; color: #991b1b; }
+    .item { border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin-top: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .pill { font-size: 12px; padding: 3px 9px; border-radius: 999px; background: #ecfccb; color: #365314; font-weight: 600; }
+    .status { font-size: 13px; color: #475569; margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div style="font-size:12px;font-weight:700;opacity:0.85;">LEVEL 3: ADVANCED — TASK 5</div>
+    <h1 style="margin:6px 0 4px;">RESTful CRUD API &amp; Front-End Interaction</h1>
+    <p style="margin:0;opacity:0.9;">Powered by Express JSON endpoints (<code>/api/tasks</code>) and browser <code>fetch()</code>.</p>
+  </header>
+
+  <section class="card">
+    <h2 style="margin-top:0;">Create / Update Task</h2>
+    <form id="taskForm">
+      <input type="hidden" id="editId" />
+      <div class="grid">
+        <input id="title" type="text" placeholder="Task title *" required />
+        <input id="owner" type="text" placeholder="Owner name" value="Yadish" />
+        <select id="priority">
+          <option value="High">High Priority</option>
+          <option value="Medium" selected>Medium Priority</option>
+          <option value="Low">Low Priority</option>
+        </select>
+        <select id="status">
+          <option value="Pending">Pending</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Completed">Completed</option>
+        </select>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:10px;">
+        <button type="submit" id="saveBtn">Create Task (POST)</button>
+        <button type="button" id="cancelEdit" class="sec" style="display:none;">Cancel Edit</button>
+      </div>
+    </form>
+    <div id="apiMsg" class="status"></div>
+  </section>
+
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <h2 style="margin:0;">API Records (<span id="count">0</span>)</h2>
+      <div style="display:flex;gap:8px;">
+        <input id="searchQ" type="search" placeholder="Search API..." style="width:180px;" />
+        <select id="filterStatus" style="width:150px;">
+          <option value="ALL">All Statuses</option>
+          <option value="Pending">Pending</option>
+          <option value="In Progress">In Progress</option>
+          <option value="Completed">Completed</option>
+        </select>
+      </div>
+    </div>
+    <div id="list"></div>
+  </section>
+
+  <script>
+    const listEl = document.getElementById('list');
+    const apiMsg = document.getElementById('apiMsg');
+    const form = document.getElementById('taskForm');
+
+    async function loadTasks() {
+      const q = encodeURIComponent(document.getElementById('searchQ').value.trim());
+      const status = encodeURIComponent(document.getElementById('filterStatus').value);
+      const res = await fetch(`/api/tasks?status=${status}&q=${q}`);
+      const json = await res.json();
+      document.getElementById('count').textContent = json.count;
+      listEl.innerHTML = '';
+
+      if (json.data.length === 0) {
+        listEl.innerHTML = '<p class="status">No tasks match the current query.</p>';
+        return;
+      }
+
+      json.data.forEach((task) => {
+        const div = document.createElement('div');
+        div.className = 'item';
+        div.innerHTML = `
+          <div>
+            <strong>#${task.id} ${task.title}</strong>
+            <span class="pill">${task.priority}</span>
+            <span class="pill">${task.status}</span>
+            <div class="status">Owner: ${task.owner}</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="sec" data-edit="${task.id}">Edit</button>
+            <button type="button" class="del" data-del="${task.id}">Delete</button>
+          </div>
+        `;
+        div.querySelector('[data-edit]').onclick = () => startEdit(task);
+        div.querySelector('[data-del]').onclick = () => deleteTask(task.id);
+        listEl.appendChild(div);
+      });
+    }
+
+    function startEdit(task) {
+      document.getElementById('editId').value = task.id;
+      document.getElementById('title').value = task.title;
+      document.getElementById('owner').value = task.owner;
+      document.getElementById('priority').value = task.priority;
+      document.getElementById('status').value = task.status;
+      document.getElementById('saveBtn').textContent = 'Update Task (PUT)';
+      document.getElementById('cancelEdit').style.display = 'inline-block';
+    }
+
+    function resetForm() {
+      form.reset();
+      document.getElementById('editId').value = '';
+      document.getElementById('saveBtn').textContent = 'Create Task (POST)';
+      document.getElementById('cancelEdit').style.display = 'none';
+    }
+
+    async function deleteTask(id) {
+      const res = await fetch(`/api/tasks/${id}`, { method: 'DELETE' });
+      const json = await res.json();
+      apiMsg.textContent = json.message || json.error;
+      await loadTasks();
+    }
+
+    form.onsubmit = async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('editId').value;
+      const payload = {
+        title: document.getElementById('title').value,
+        owner: document.getElementById('owner').value,
+        priority: document.getElementById('priority').value,
+        status: document.getElementById('status').value
+      };
+
+      const url = editId ? `/api/tasks/${editId}` : '/api/tasks';
+      const method = editId ? 'PUT' : 'POST';
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const json = await res.json();
+      apiMsg.textContent = json.message || json.error;
+      if (res.ok) {
+        resetForm();
+        await loadTasks();
+      }
+    };
+
+    document.getElementById('cancelEdit').onclick = resetForm;
+    document.getElementById('searchQ').addEventListener('input', loadTasks);
+    document.getElementById('filterStatus').addEventListener('change', loadTasks);
+    loadTasks();
+  </script>
+</body>
+</html>

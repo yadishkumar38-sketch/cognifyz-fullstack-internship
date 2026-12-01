@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Level 3 - Task 6: Database &amp; Authentication</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 880px; margin: 36px auto; padding: 0 16px; background: #fdf2f8; color: #1f2937; }
+    header { background: #831843; color: #fff; padding: 22px 26px; border-radius: 14px; margin-bottom: 20px; }
+    .card { background: #fff; border: 1px solid #fbcfe8; border-radius: 14px; padding: 22px; margin-bottom: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    input, select, textarea { width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; margin-top: 6px; margin-bottom: 10px; }
+    button { background: #be185d; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    button.sec { background: #e5e7eb; color: #111827; }
+    .row { border: 1px solid #f3e8ff; border-radius: 10px; padding: 12px; margin-top: 10px; display: flex; justify-content: space-between; align-items: start; gap: 10px; }
+    .msg { font-size: 13px; color: #831843; font-weight: 600; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div style="font-size:12px;font-weight:700;opacity:0.85;">LEVEL 3: ADVANCED — TASK 6</div>
+    <h1 style="margin:6px 0 4px;">SQLite Database Integration &amp; JWT Auth</h1>
+    <p style="margin:0;opacity:0.9;">Persistent database storage with hashed passwords and authorized API access.</p>
+  </header>
+
+  <div id="authSection" class="grid">
+    <section class="card">
+      <h2 style="margin-top:0;">Register</h2>
+      <form id="regForm">
+        <input id="rName" placeholder="Full Name" required />
+        <input id="rEmail" type="email" placeholder="Email" required />
+        <input id="rPass" type="password" placeholder="Password (6+ chars)" required />
+        <button type="submit">Create Account</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2 style="margin-top:0;">Login</h2>
+      <form id="loginForm">
+        <input id="lEmail" type="email" placeholder="Email" required />
+        <input id="lPass" type="password" placeholder="Password" required />
+        <button type="submit">Sign In</button>
+      </form>
+    </section>
+  </div>
+
+  <section id="appSection" class="card" style="display:none;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+      <div>
+        <strong id="userBanner">Signed in</strong>
+      </div>
+      <button id="logoutBtn" class="sec" type="button">Logout</button>
+    </div>
+
+    <hr style="border:none;border-top:1px solid #f3e8ff;margin:16px 0;" />
+
+    <h3>Store Form Data in SQLite</h3>
+    <form id="entryForm">
+      <input id="eTitle" placeholder="Entry title *" required />
+      <select id="eCat">
+        <option value="Project">Project</option>
+        <option value="Security">Security</option>
+        <option value="Database">Database</option>
+      </select>
+      <textarea id="eNotes" rows="2" placeholder="Notes *" required></textarea>
+      <button type="submit">Save to Database</button>
+    </form>
+
+    <h3>Your Stored Database Entries</h3>
+    <div id="entriesList"></div>
+  </section>
+
+  <div id="statusMsg" class="msg"></div>
+
+  <script>
+    const statusMsg = document.getElementById('statusMsg');
+
+    function getToken() { return localStorage.getItem('t6_token'); }
+    function setToken(t) { t ? localStorage.setItem('t6_token', t) : localStorage.removeItem('t6_token'); }
+
+    async function refreshSession() {
+      const token = getToken();
+      if (!token) {
+        document.getElementById('authSection').style.display = 'grid';
+        document.getElementById('appSection').style.display = 'none';
+        return;
+      }
+      const res = await fetch('/api/auth/me', { headers: { Authorization: `Bearer ${token}` } });
+      if (!res.ok) {
+        setToken(null);
+        return refreshSession();
+      }
+      const { user } = await res.json();
+      document.getElementById('userBanner').textContent = `Signed in as ${user.name} (${user.email})`;
+      document.getElementById('authSection').style.display = 'none';
+      document.getElementById('appSection').style.display = 'block';
+      await loadEntries();
+    }
+
+    async function loadEntries() {
+      const res = await fetch('/api/entries', { headers: { Authorization: `Bearer ${getToken()}` } });
+      const json = await res.json();
+      const list = document.getElementById('entriesList');
+      list.innerHTML = json.data.length === 0 ? '<p>No entries saved yet.</p>' : '';
+      json.data.forEach((e) => {
+        const div = document.createElement('div');
+        div.className = 'row';
+        div.innerHTML = `
+          <div><strong>${e.title}</strong> [${e.category}]<div style="font-size:13px;color:#4b5563;">${e.notes}</div></div>
+          <button class="sec" type="button">Delete</button>
+        `;
+        div.querySelector('button').onclick = async () => {
+          await fetch(`/api/entries/${e.id}`, {
+            method: 'DELETE',
+            headers: { Authorization: `Bearer ${getToken()}` }
+          });
+          loadEntries();
+        };
+        list.appendChild(div);
+      });
+    }
+
+    document.getElementById('regForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('rName').value,
+          email: document.getElementById('rEmail').value,
+          password: document.getElementById('rPass').value
+        })
+      });
+      const json = await res.json();
+      statusMsg.textContent = json.error || 'Registered and authenticated!';
+      if (res.ok) { setToken(json.token); refreshSession(); }
+    };
+
+    document.getElementById('loginForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: document.getElementById('lEmail').value,
+          password: document.getElementById('lPass').value
+        })
+      });
+      const json = await res.json();
+      statusMsg.textContent = json.error || 'Logged in!';
+      if (res.ok) { setToken(json.token); refreshSession(); }
+    };
+
+    document.getElementById('entryForm').onsubmit = async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/entries', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${getToken()}`
+        },
+        body: JSON.stringify({
+          title: document.getElementById('eTitle').value,
+          category: document.getElementById('eCat').value,
+          notes: document.getElementById('eNotes').value
+        })
+      });
+      const json = await res.json();
+      statusMsg.textContent = json.error || 'Saved entry to SQLite!';
+      if (res.ok) { e.target.reset(); loadEntries(); }
+    };
+
+    document.getElementById('logoutBtn').onclick = () => {
+      setToken(null);
+      statusMsg.textContent = 'Logged out.';
+      refreshSession();
+    };
+
+    refreshSession();
+  </script>
+</body>
+</html>

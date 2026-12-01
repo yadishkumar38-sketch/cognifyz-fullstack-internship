@@ -1,0 +1,196 @@
+:root {
+  --brand-primary: #4f46e5;
+  --brand-secondary: #06b6d4;
+  --brand-accent: #f59e0b;
+  --surface-dark: #0f172a;
+  --surface-card: rgba(255, 255, 255, 0.92);
+  --transition-smooth: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background-color: #f8fafc;
+  color: #1e293b;
+  overflow-x: hidden;
+}
+
+/* Glassmorphic Navbar */
+.navbar-glass {
+  background: rgba(15, 23, 42, 0.88);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Animated Gradient Hero */
+.hero-section {
+  background: linear-gradient(-45deg, #0f172a, #1e1b4b, #312e81, #0e7490);
+  background-size: 300% 300%;
+  animation: gradientShift 14s ease infinite;
+  color: #ffffff;
+  padding: 6rem 0 5rem;
+  position: relative;
+  overflow: hidden;
+}
+
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.hero-badge {
+  display: inline-block;
+  padding: 0.4rem 0.95rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  font-size: 0.8rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  animation: fadeUp 0.7s ease forwards;
+}
+
+.hero-title {
+  animation: fadeUp 0.9s ease forwards;
+}
+
+.floating-preview {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 1.25rem;
+  backdrop-filter: blur(16px);
+  animation: floatCard 5s ease-in-out infinite;
+  transition: var(--transition-smooth);
+}
+
+.floating-preview:hover {
+  transform: translateY(-6px) scale(1.01);
+  border-color: rgba(56, 189, 248, 0.65);
+}
+
+@keyframes floatCard {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Interactive Feature Cards */
+.feature-card {
+  background: var(--surface-card);
+  border: 1px solid #e2e8f0;
+  border-radius: 1rem;
+  transition: var(--transition-smooth);
+  position: relative;
+  overflow: hidden;
+}
+
+.feature-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg, var(--brand-primary), var(--brand-secondary));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s ease;
+}
+
+.feature-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 35px -12px rgba(15, 23, 42, 0.16);
+  border-color: #c7d2fe;
+}
+
+.feature-card:hover::before {
+  transform: scaleX(1);
+}
+
+.icon-pill {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.25rem;
+  background: linear-gradient(135deg, #eef2ff, #cffafe);
+  color: var(--brand-primary);
+  transition: transform 0.3s ease;
+}
+
+.feature-card:hover .icon-pill {
+  transform: rotate(-6deg) scale(1.08);
+}
+
+/* Timeline Section */
+.timeline-step {
+  border-left: 3px solid #c7d2fe;
+  padding-left: 1.5rem;
+  position: relative;
+  transition: border-color 0.3s ease;
+}
+
+.timeline-step:hover {
+  border-left-color: var(--brand-primary);
+}
+
+.timeline-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--brand-primary);
+  position: absolute;
+  left: -8.5px;
+  top: 4px;
+  box-shadow: 0 0 0 4px #e0e7ff;
+}
+
+/* CTA Pulse Button */
+.btn-glow {
+  background: linear-gradient(135deg, var(--brand-primary), #6366f1);
+  border: none;
+  color: #fff;
+  transition: var(--transition-smooth);
+}
+
+.btn-glow:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(79, 70, 229, 0.4);
+  color: #fff;
+}
+
+/* Dark Theme Support */
+body.dark-mode {
+  background-color: #0b1120;
+  color: #e2e8f0;
+}
+
+body.dark-mode .feature-card,
+body.dark-mode .bg-white {
+  background-color: #1e293b !important;
+  color: #e2e8f0;
+  border-color: #334155 !important;
+}
+
+body.dark-mode .text-muted {
+  color: #94a3b8 !important;
+}
+
+@media (max-width: 768px) {
+  .hero-section {
+    padding: 4rem 0 3.5rem;
+    text-align: center;
+  }
+}

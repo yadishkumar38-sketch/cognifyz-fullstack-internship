@@ -1,0 +1,9 @@
+{
+  "name": "cognifyz-level1-task2",
+  "version": "1.0.0",
+  "description": "Level 1 Task 2: Inline Styles, Inline JS Validation, Server-Side Validation & Temporary Storage",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

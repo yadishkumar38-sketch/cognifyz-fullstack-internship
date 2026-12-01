@@ -1,0 +1,9 @@
+{
+  "name": "cognifyz-level3-task6",
+  "version": "1.0.0",
+  "description": "Level 3 Task 6: SQLite Database Integration, Password Hashing, and JWT Authorization",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

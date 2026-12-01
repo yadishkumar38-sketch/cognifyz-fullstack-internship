@@ -1,0 +1,23 @@
+{
+  "name": "cognifyz-fullstack-internship",
+  "version": "1.0.0",
+  "description": "Cognifyz Technologies Full Stack Development Internship - All Levels (Tasks 1-8)",
+  "private": true,
+  "scripts": {
+    "task1": "node Level-1-Beginner/Task-1/server.js",
+    "task2": "node Level-1-Beginner/Task-2/server.js",
+    "task3": "node Level-2-Intermediate/Task-3/server.js",
+    "task4": "node Level-2-Intermediate/Task-4/server.js",
+    "task5": "node Level-3-Advanced/Task-5/server.js",
+    "task6": "node Level-3-Advanced/Task-6/server.js",
+    "task7": "node Level-4-Expert/Task-7/server.js",
+    "task8": "node Level-4-Expert/Task-8/server.js",
+    "test": "node verify-all.js"
+  },
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "jsonwebtoken": "^9.0.2"
+  }
+}

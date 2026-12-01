@@ -1,0 +1,9 @@
+{
+  "name": "cognifyz-level3-task5",
+  "version": "1.0.0",
+  "description": "Level 3 Task 5: RESTful CRUD API and Front-End Fetch Integration",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

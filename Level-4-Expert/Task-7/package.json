@@ -1,0 +1,9 @@
+{
+  "name": "cognifyz-level4-task7",
+  "version": "1.0.0",
+  "description": "Level 4 Task 7: OAuth 2.0 + PKCE, External API Integration, Rate Limiting & Error Handling",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Level 1 - Task 2: Inline Styles &amp; Validation</title>
+</head>
+<body style="margin: 0; font-family: 'Segoe UI', Tahoma, sans-serif; background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%); color: #1e293b; min-height: 100vh; padding: 32px 16px;">
+
+  <div style="max-width: 860px; margin: 0 auto;">
+    <header style="background: #1e3a8a; color: #ffffff; padding: 24px 28px; border-radius: 14px; margin-bottom: 24px; box-shadow: 0 8px 24px rgba(30, 58, 138, 0.18);">
+      <span style="display: inline-block; background: #93c5fd; color: #1e3a8a; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; letter-spacing: 0.4px;">LEVEL 1: BEGINNER — TASK 2</span>
+      <h1 style="margin: 10px 0 6px; font-size: 26px;">Inline Styles, Client Interaction &amp; Server-Side Validation</h1>
+      <p style="margin: 0; color: #dbeafe; font-size: 14px;">Client-side inline JS checks + authoritative Express validation + temporary server storage.</p>
+    </header>
+
+    <% if (errors && errors.length > 0) { %>
+      <div style="background: #fef2f2; border-left: 4px solid #dc2626; color: #991b1b; padding: 14px 18px; border-radius: 8px; margin-bottom: 18px;">
+        <strong style="display: block; margin-bottom: 6px;">Server-Side Validation Failed:</strong>
+        <ul style="margin: 0; padding-left: 20px;">
+          <% errors.forEach((err) => { %>
+            <li><%= err %></li>
+          <% }) %>
+        </ul>
+      </div>
+    <% } %>
+
+    <% if (successMessage) { %>
+      <div style="background: #ecfdf5; border-left: 4px solid #059669; color: #065f46; padding: 14px 18px; border-radius: 8px; margin-bottom: 18px;">
+        <strong>Success:</strong> <%= successMessage %>
+      </div>
+    <% } %>
+
+    <section style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 26px; margin-bottom: 24px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);">
+      <h2 style="margin-top: 0; font-size: 20px; color: #0f172a;">Candidate Application Form</h2>
+
+      <div id="clientErrorBox" style="display: none; background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; padding: 12px 14px; border-radius: 8px; margin-bottom: 16px; font-size: 14px;"></div>
+
+      <form id="appForm" action="/register" method="POST" onsubmit="return validateClientForm(event)">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
+          <div>
+            <label for="fullName" style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px;">Full Name *</label>
+            <input type="text" id="fullName" name="fullName" value="<%= formData.fullName || '' %>"
+              placeholder="Min 3 characters"
+              oninput="document.getElementById('previewName').textContent = this.value || 'Candidate'"
+              style="width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;" />
+          </div>
+
+          <div>
+            <label for="email" style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px;">Email Address *</label>
+            <input type="email" id="email" name="email" value="<%= formData.email || '' %>"
+              placeholder="name@domain.com"
+              style="width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;" />
+          </div>
+
+          <div>
+            <label for="phone" style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px;">Phone (10 digits) *</label>
+            <input type="tel" id="phone" name="phone" value="<%= formData.phone || '' %>"
+              placeholder="9876543210"
+              style="width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;" />
+          </div>
+
+          <div>
+            <label for="age" style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px;">Age (16-99) *</label>
+            <input type="number" id="age" name="age" value="<%= formData.age || '21' %>" min="16" max="99"
+              style="width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;" />
+          </div>
+        </div>
+
+        <div style="margin-top: 16px;">
+          <label for="role" style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px;">Preferred Role *</label>
+          <select id="role" name="role"
+            onchange="document.getElementById('previewRole').textContent = this.value"
+            style="width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; background: #fff;">
+            <option value="Full Stack" <%= formData.role === 'Full Stack' ? 'selected' : '' %>>Full Stack</option>
+            <option value="Frontend" <%= formData.role === 'Frontend' ? 'selected' : '' %>>Frontend</option>
+            <option value="Backend" <%= formData.role === 'Backend' ? 'selected' : '' %>>Backend</option>
+          </select>
+        </div>
+
+        <div style="margin-top: 16px;">
+          <span style="display: block; font-weight: 600; margin-bottom: 8px; font-size: 14px;">Experience Level *</span>
+          <label style="margin-right: 18px; font-size: 14px;">
+            <input type="radio" name="experience" value="Beginner" <%= (!formData.experience || formData.experience === 'Beginner') ? 'checked' : '' %> /> Beginner
+          </label>
+          <label style="margin-right: 18px; font-size: 14px;">
+            <input type="radio" name="experience" value="Intermediate" <%= formData.experience === 'Intermediate' ? 'checked' : '' %> /> Intermediate
+          </label>
+          <label style="font-size: 14px;">
+            <input type="radio" name="experience" value="Advanced" <%= formData.experience === 'Advanced' ? 'checked' : '' %> /> Advanced
+          </label>
+        </div>
+
+        <div style="margin-top: 16px;">
+          <label for="bio" style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px;">
+            Short Bio (10-300 chars) * — <span id="bioCount" style="color: #64748b; font-weight: 400;">0/300</span>
+          </label>
+          <textarea id="bio" name="bio" rows="3"
+            oninput="document.getElementById('bioCount').textContent = this.value.length + '/300'"
+            placeholder="Describe your projects or tech stack..."
+            style="width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px;"><%= formData.bio || '' %></textarea>
+        </div>
+
+        <div style="margin-top: 14px; background: #f8fafc; padding: 12px; border-radius: 8px; border: 1px dashed #cbd5e1; font-size: 13px; color: #475569;">
+          Live Badge Preview: <strong id="previewName"><%= formData.fullName || 'Candidate' %></strong> — <span id="previewRole"><%= formData.role || 'Full Stack' %></span>
+        </div>
+
+        <div style="margin-top: 16px;">
+          <label style="font-size: 14px; cursor: pointer;">
+            <input type="checkbox" id="agree" name="agree" <%= formData.agree ? 'checked' : '' %> />
+            I confirm all submitted code and details are original.
+          </label>
+        </div>
+
+        <div style="margin-top: 20px; display: flex; gap: 12px; flex-wrap: wrap;">
+          <button type="submit" style="background: #2563eb; color: #fff; border: none; padding: 11px 22px; border-radius: 8px; font-weight: 600; cursor: pointer;">
+            Validate &amp; Submit
+          </button>
+          <button type="submit" formnovalidate onclick="document.getElementById('appForm').onsubmit = null;"
+            style="background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; padding: 11px 16px; border-radius: 8px; font-weight: 600; cursor: pointer;">
+            Test Server Validation (Bypass Client JS)
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section style="background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 26px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);">
+      <h2 style="margin-top: 0; font-size: 20px; color: #0f172a;">Temporary Server-Side Storage (<%= records.length %>)</h2>
+      <% if (records.length === 0) { %>
+        <p style="color: #64748b; margin-bottom: 0;">No validated records stored yet.</p>
+      <% } else { %>
+        <% records.forEach((rec) => { %>
+          <div style="border: 1px solid #e2e8f0; border-radius: 10px; padding: 14px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: start; gap: 12px;">
+            <div>
+              <strong style="color: #0f172a;">#<%= rec.id %> <%= rec.fullName %></strong>
+              <span style="background: #e0e7ff; color: #3730a3; font-size: 12px; padding: 2px 8px; border-radius: 999px; margin-left: 8px;"><%= rec.role %> • <%= rec.experience %></span>
+              <div style="font-size: 13px; color: #475569; margin-top: 4px;"><%= rec.email %> | Phone: <%= rec.phone %> | Age: <%= rec.age %></div>
+              <p style="margin: 6px 0 0; font-size: 14px; color: #334155;"><%= rec.bio %></p>
+            </div>
+            <form action="/records/<%= rec.id %>/delete" method="POST" style="margin: 0;">
+              <button type="submit" style="background: #fee2e2; color: #991b1b; border: none; padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;">Remove</button>
+            </form>
+          </div>
+        <% }) %>
+      <% } %>
+    </section>
+  </div>
+
+  <script>
+    // Initialize bio counter on page load
+    (function () {
+      var bioEl = document.getElementById('bio');
+      document.getElementById('bioCount').textContent = bioEl.value.length + '/300';
+    })();
+
+    function validateClientForm(event) {
+      var issues = [];
+      var fullName = document.getElementById('fullName').value.trim();
+      var email = document.getElementById('email').value.trim();
+      var phone = document.getElementById('phone').value.trim();
+      var age = Number(document.getElementById('age').value);
+      var bio = document.getElementById('bio').value.trim();
+      var agree = document.getElementById('agree').checked;
+
+      if (fullName.length < 3) issues.push('Name must be at least 3 characters.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) issues.push('Enter a valid email.');
+      if (!/^\d{10}$/.test(phone)) issues.push('Phone must be 10 digits.');
+      if (!Number.isInteger(age) || age < 16 || age > 99) issues.push('Age must be between 16 and 99.');
+      if (bio.length < 10 || bio.length > 300) issues.push('Bio must be 10-300 characters.');
+      if (!agree) issues.push('Please accept the honor code checkbox.');
+
+      var box = document.getElementById('clientErrorBox');
+      if (issues.length > 0) {
+        event.preventDefault();
+        box.style.display = 'block';
+        box.innerHTML = '<strong>Client-Side Validation:</strong><br>' + issues.join('<br>');
+        return false;
+      }
+      box.style.display = 'none';
+      return true;
+    }
+  </script>
+</body>
+</html>

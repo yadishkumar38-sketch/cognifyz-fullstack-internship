@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %></title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 760px; margin: 40px auto; padding: 0 20px; background: #f6f8fb; color: #1f2937; }
+    header { margin-bottom: 24px; }
+    .badge { display: inline-block; background: #fee2e2; color: #991b1b; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
+    .card { background: #fff; border: 1px solid #e5e7eb; border-radius: 12px; padding: 24px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+    label { display: block; font-weight: 600; margin-top: 14px; margin-bottom: 6px; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; box-sizing: border-box; font-size: 14px; }
+    button { margin-top: 18px; background: #2563eb; color: #fff; border: none; padding: 11px 20px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    button:hover { background: #1d4ed8; }
+    .alert { background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; padding: 12px; border-radius: 8px; margin-bottom: 16px; }
+    .entry { border-top: 1px solid #e5e7eb; padding: 12px 0; }
+    .entry:first-of-type { border-top: none; }
+    .meta { font-size: 12px; color: #6b7280; }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="badge">Level 1: Beginner — Task 1</span>
+    <h1>HTML Structure &amp; Server-Side Rendering (EJS)</h1>
+    <p>Submit the form below to test Express endpoint handling and dynamic EJS HTML generation.</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Internship Registration Form</h2>
+      <% if (error) { %>
+        <div class="alert"><%= error %></div>
+      <% } %>
+      <form action="/submit" method="POST">
+        <label for="fullName">Full Name *</label>
+        <input type="text" id="fullName" name="fullName" placeholder="e.g., Yadish Kumar M" required />
+
+        <label for="email">Email Address *</label>
+        <input type="email" id="email" name="email" placeholder="you@example.com" required />
+
+        <label for="track">Internship Track</label>
+        <select id="track" name="track">
+          <option value="Full Stack Development">Full Stack Development</option>
+          <option value="Frontend Engineering">Frontend Engineering</option>
+          <option value="Backend & APIs">Backend &amp; APIs</option>
+        </select>
+
+        <label for="message">Learning Goal</label>
+        <textarea id="message" name="message" rows="3" placeholder="What do you aim to build during this internship?"></textarea>
+
+        <button type="submit">Submit to Server</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Server-Rendered Submissions (<%= submissions.length %>)</h2>
+      <% if (submissions.length === 0) { %>
+        <p class="meta">No submissions yet. Use the form above to create the first entry.</p>
+      <% } else { %>
+        <% submissions.forEach((item) => { %>
+          <article class="entry">
+            <strong>#<%= item.id %> — <%= item.fullName %></strong> (<%= item.email %>)
+            <div class="meta">Track: <%= item.track %> • Submitted: <%= item.submittedAt %></div>
+            <% if (item.message) { %>
+              <p><%= item.message %></p>
+            <% } %>
+          </article>
+        <% }) %>
+      <% } %>
+    </section>
+  </main>
+</body>
+</html>

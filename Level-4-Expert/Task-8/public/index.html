@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Level 4 - Task 8: Middleware, Background Jobs &amp; Caching</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 940px; margin: 36px auto; padding: 0 16px; background: #ecfeff; color: #0f172a; }
+    header { background: #155e75; color: #fff; padding: 22px 26px; border-radius: 14px; margin-bottom: 20px; }
+    .card { background: #fff; border: 1px solid #a5f3fc; border-radius: 14px; padding: 22px; margin-bottom: 18px; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    input, select { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; }
+    button { background: #0e7490; color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    button.sec { background: #e2e8f0; color: #0f172a; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 10px; overflow-x: auto; font-size: 13px; max-height: 260px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div style="font-size:12px;font-weight:700;opacity:0.85;">LEVEL 4: EXPERT — TASK 8</div>
+    <h1 style="margin:6px 0 4px;">Middleware Pipeline, Background Task Queue &amp; TTL Caching</h1>
+    <p style="margin:0;opacity:0.9;">Request ID &amp; timing logger middleware, async worker queue, and server-side cache with HIT/MISS telemetry.</p>
+  </header>
+
+  <section class="card">
+    <h2 style="margin-top:0;">1. Server-Side TTL Cache</h2>
+    <div class="row">
+      <button id="hitCacheBtn" type="button">Fetch Cached Analytics (GET /api/analytics)</button>
+      <button id="clearCacheBtn" class="sec" type="button">Invalidate Cache</button>
+    </div>
+    <pre id="cacheOut">Click "Fetch Cached Analytics" twice to observe MISS -> HIT speedup.</pre>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top:0;">2. Background Task Queue</h2>
+    <div class="row">
+      <select id="jobType">
+        <option value="generate-pdf-report">generate-pdf-report</option>
+        <option value="export-csv-metrics">export-csv-metrics</option>
+        <option value="send-digest-emails">send-digest-emails</option>
+      </select>
+      <button id="enqueueBtn" type="button">Enqueue Background Job</button>
+      <button id="refreshJobsBtn" class="sec" type="button">Refresh Queue</button>
+    </div>
+    <pre id="jobsOut">Queue is idle.</pre>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top:0;">3. Request Logging Middleware Buffer</h2>
+    <button id="refreshLogsBtn" class="sec" type="button">Load Request Logs</button>
+    <pre id="logsOut">Click to view recent requests with X-Request-Id &amp; durationMs...</pre>
+  </section>
+
+  <script>
+    document.getElementById('hitCacheBtn').onclick = async () => {
+      const t0 = performance.now();
+      const res = await fetch('/api/analytics');
+      const json = await res.json();
+      const ms = (performance.now() - t0).toFixed(1);
+      document.getElementById('cacheOut').textContent =
+        `HTTP X-Cache: ${res.headers.get('X-Cache')} | Client RTT: ${ms}ms\n` + JSON.stringify(json, null, 2);
+    };
+
+    document.getElementById('clearCacheBtn').onclick = async () => {
+      const res = await fetch('/api/cache', { method: 'DELETE' });
+      document.getElementById('cacheOut').textContent = JSON.stringify(await res.json(), null, 2);
+    };
+
+    async function loadJobs() {
+      const res = await fetch('/api/jobs');
+      document.getElementById('jobsOut').textContent = JSON.stringify(await res.json(), null, 2);
+    }
+
+    document.getElementById('enqueueBtn').onclick = async () => {
+      const type = document.getElementById('jobType').value;
+      await fetch('/api/jobs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type })
+      });
+      await loadJobs();
+      setTimeout(loadJobs, 250);
+    };
+
+    document.getElementById('refreshJobsBtn').onclick = loadJobs;
+
+    document.getElementById('refreshLogsBtn').onclick = async () => {
+      const res = await fetch('/api/logs');
+      document.getElementById('logsOut').textContent = JSON.stringify(await res.json(), null, 2);
+    };
+  </script>
+</body>
+</html>
